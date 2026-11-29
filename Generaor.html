@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор чисел · Random Number</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0b1a2e 0%, #1b2f44 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: rgba(18, 30, 45, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(90, 180, 255, 0.25);
+      box-shadow: 0 30px 45px -15px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+      width: 100%;
+      max-width: 620px;
+      padding: 2.2rem 2rem 2.5rem;
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #eaf4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+      text-shadow: 0 4px 12px rgba(0, 120, 255, 0.3);
+    }
+
+    h1 span {
+      background: #1f8fff;
+      border-radius: 100px;
+      padding: 0.2rem 0.8rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: white;
+      box-shadow: 0 6px 12px -4px #0066cc;
+    }
+
+    .number-stage {
+      background: #0b1622;
+      border-radius: 2rem;
+      padding: 1.8rem 1rem;
+      margin: 1.8rem 0 1.5rem;
+      border: 1px solid #2e4b66;
+      box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.6), 0 2px 0 #2f5470;
+      transition: border-color 0.2s;
+    }
+
+    .number-stage:hover {
+      border-color: #3d7eaa;
+    }
+
+    .generated-number {
+      font-size: 5.5rem;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      color: #b3e0ff;
+      text-shadow: 0 0 15px #1e90ff, 0 0 30px #0055aa;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+      transition: transform 0.15s;
+    }
+
+    .range-indicator {
+      text-align: center;
+      color: #89b9e0;
+      font-size: 1rem;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      margin-top: 0.5rem;
+      opacity: 0.8;
+      font-feature-settings: "tnum";
+    }
+
+    .control-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      margin: 2rem 0 1.2rem;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .input-group {
+      flex: 1 1 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #9ec6e7;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .input-group input {
+      background: #0e1c28;
+      border: 1.5px solid #2c4b66;
+      border-radius: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #e2f0ff;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+      font-variant-numeric: tabular-nums;
+      width: 100%;
+    }
+
+    .input-group input:focus {
+      border-color: #3f9eff;
+      box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.25);
+    }
+
+    .input-group input:invalid {
+      border-color: #e04f5f;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      user-select: none;
+      margin: 0.2rem 0 0.4rem;
+      color: #b5d0e8;
+      font-weight: 400;
+    }
+
+    .checkbox-row input {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: #1f8fff;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      transform: scale(1.1);
+    }
+
+    .checkbox-row label {
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .btn {
+      flex: 1 1 160px;
+      padding: 1rem 1.5rem;
+      border-radius: 2rem;
+      border: none;
+      font-weight: 600;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+      background: #1e3c57;
+      color: #d9edff;
+      border: 1px solid #35648b;
+      box-shadow: 0 8px 0 #0b1925, 0 10px 20px -8px black;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(145deg, #0f6bff, #0a4fbf);
+      border: 1px solid #4a9eff;
+      color: white;
+      box-shadow: 0 8px 0 #00327a, 0 12px 28px -8px #002a66;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(145deg, #2a7eff, #1660d0);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #00327a, 0 18px 30px -8px #002a66;
+    }
+
+    .btn-secondary:hover {
+      background: #265072;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #0b1925, 0 16px 26px -8px black;
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #0b1925, 0 8px 16px -6px black;
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 3px 0 #00327a, 0 12px 20px -6px #002a66;
+    }
+
+    .error-message {
+      color: #ffa7b0;
+      font-size: 0.9rem;
+      text-align: center;
+      min-height: 1.4rem;
+      margin: 0.2rem 0 0.6rem;
+      font-weight: 400;
+      transition: opacity 0.2s;
+      opacity: 0;
+    }
+
+    .error-message.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      color: #5e7e9a;
+      font-size: 0.8rem;
+      margin-top: 1.8rem;
+      letter-spacing: 0.3px;
+    }
+
+    /* mobile */
+    @media (max-width: 480px) {
+      .card {
+        padding: 1.6rem 1.2rem 2rem;
+      }
+      .generated-number {
+        font-size: 3.8rem;
+      }
+      h1 {
+        font-size: 1.7rem;
+      }
+      .btn {
+        font-size: 1rem;
+        padding: 0.9rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>
+      🎲 Генератор чисел
+      <span>random</span>
+    </h1>
+
+    <!-- display area -->
+    <div class="number-stage" id="numberStage">
+      <div class="generated-number" id="displayNumber">42</div>
+      <div class="range-indicator" id="rangeHint">от 1 до 100</div>
+    </div>
+
+    <!-- controls -->
+    <div class="control-grid">
+      <div class="input-row">
+        <div class="input-group">
+          <label for="minInput">МИНИМУМ</label>
+          <input type="number" id="minInput" value="1" step="1" placeholder="мин">
+        </div>
+        <div class="input-group">
+          <label for="maxInput">МАКСИМУМ</label>
+          <input type="number" id="maxInput" value="100" step="1" placeholder="макс">
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="integerOnly" checked>
+        <label for="integerOnly">🔢 Только целые числа</label>
+      </div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <!-- action buttons -->
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="generateBtn">
+        <span>⚡</span> Сгенерировать
+      </button>
+      <button class="btn btn-secondary" id="resetBtn">
+        <span>↺</span> Сброс
+      </button>
+    </div>
+
+    <footer>
+      нажмите «Сгенерировать» или клавишу <kbd>Enter</kbd>
+    </footer>
+  </main>
+
+  <script>
+    (function() {
+      // DOM elements
+      const displayNumber = document.getElementById('displayNumber');
+      const rangeHint = document.getElementById('rangeHint');
+      const minInput = document.getElementById('minInput');
+      const maxInput = document.getElementById('maxInput');
+      const integerOnlyCheckbox = document.getElementById('integerOnly');
+      const generateBtn = document.getElementById('generateBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const errorMessage = document.getElementById('errorMessage');
+
+      // Constants
+      const DEFAULT_MIN = 1;
+      const DEFAULT_MAX = 100;
+      const DEFAULT_INTEGER = true;
+
+      // Helper: show error message
+      function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.classList.add('show');
+      }
+
+      // Clear error
+      function clearError() {
+        errorMessage.textContent = '';
+        errorMessage.classList.remove('show');
+      }
+
+      // Update range hint text based on current inputs and integer mode
+      function updateRangeHint(min, max, isInteger) {
+        const typeLabel = isInteger ? 'целые' : 'дробные';
+        rangeHint.textContent = `от ${min} до ${max} · ${typeLabel}`;
+      }
+
+      // Validate inputs and return { min, max, isInteger } or throw error with message
+      function getValidatedParams() {
+        let minRaw = minInput.value.trim();
+        let maxRaw = maxInput.value.trim();
+
+        // Convert to numbers, handle empty fields
+        if (minRaw === '') minRaw = '0';
+        if (maxRaw === '') maxRaw = '0';
+
+        const min = Number(minRaw);
+        const max = Number(maxRaw);
+
+        if (isNaN(min) || isNaN(max)) {
+          throw new Error('Пожалуйста, введите корректные числа.');
+        }
+
+        if (!isFinite(min) || !isFinite(max)) {
+          throw new Error('Числа должны быть конечными.');
+        }
+
+        if (min > max) {
+          throw new Error('Минимум не может быть больше максимума.');
+        }
+
+        const isInteger = integerOnlyCheckbox.checked;
+
+        // Additional validation for integer mode: if min or max are non-integer but integer mode is on,
+        // we should probably warn? But we can round them silently? Better to inform.
+        // We'll allow but round values for generation. For clarity, if isInteger and (min or max have decimal part),
+        // the generation uses rounded boundaries. But we can reject to be strict? I think it's friendlier to round.
+        // However, we must ensure that after rounding, min <= max. Example: min=0.1, max=0.9 -> round both to 0 -> min=max=0.
+        // That's fine. But if min=0.9, max=1.1 -> round to 1 and 1 -> ok.
+        // We'll adjust and show hint? Maybe no error. Let's do it silently but we can show a small notice? Better not.
+        // But if after rounding min > max, we must correct by adjusting.
+        // For example min=5.9, max=5.1 -> round to 6 and 5 -> min > max. Should be error.
+        // So we need to check after rounding too.
+
+        // For integer mode, we will use Math.round on min and max for the actual generation.
+        // But we need to ensure that the range is valid after rounding.
+        // We'll compute adjustedMin and adjustedMax for generation and validation.
+        let genMin = min;
+        let genMax = max;
+
+        if (isInteger) {
+          genMin = Math.round(min);
+          genMax = Math.round(max);
+          // After rounding, check if genMin <= genMax
+          if (genMin > genMax) {
+            throw new Error('После округления минимум больше максимума. Уточните границы.');
+          }
+        }
+
+        // Also for integer mode, if min or max have decimals, we might want to reflect that in the UI? No, keep as is.
+        // But we should ensure min and max numbers are finite and okay.
+
+        // Additional check: if min === max and isInteger, it's okay, will always generate that number.
+        return { min, max, isInteger, genMin, genMax };
+      }
+
+      // Generate a random number based on parameters
+      function generateRandomNumber(params) {
+        const { isInteger, genMin, genMax } = params;
+
+        if (isInteger) {
+          // integer generation inclusive of both bounds
+          // Using Math.floor(Math.random() * (max - min + 1)) + min
+          // But if genMin and genMax are not integers? we already rounded them, so they are integers.
+          // Convert to integers just in case
+          const intMin = Math.ceil(genMin); // should already be integer
+          const intMax = Math.floor(genMax); // should already be integer
+          if (intMin > intMax) {
+            // This could happen if rounding produced weird range? But we already checked genMin <= genMax
+            // but if genMin = 2.5 and genMax = 2.5 after rounding both 3, it's fine.
+            // Actually if genMin and genMax are integers after round, intMin=intMax=genMin, fine.
+            // But to be safe:
+            if (genMin === genMax) return genMin;
+            return Math.floor(Math.random() * (genMax - genMin + 1)) + genMin;
+          }
+          return Math.floor(Math.random() * (intMax - intMin + 1)) + intMin;
+        } else {
+          // floating point generation, uniform in [min, max)
+          // (avoid max exactly, but can be max if we use rounding? We'll use Math.random() * (max-min) + min)
+          // If min === max, return that number.
+          if (genMin === genMax) return genMin;
+          return Math.random() * (genMax - genMin) + genMin;
+        }
+      }
+
+      // Format the number for display (limit decimal places for floats)
+      function formatNumber(value, isInteger) {
+        if (isInteger) {
+          return Math.floor(value).toString(); // should be integer
+        } else {
+          // Show up to 6 decimal places, remove trailing zeros
+          const rounded = Math.round(value * 1e6) / 1e6;
+          // Convert to string and remove trailing zeros
+          let str = rounded.toString();
+          // If it's like "3.140000", we can trim, but toString already gives minimal representation.
+          // But if it's an integer like 3, show "3" (maybe add .0? no)
+          // toFixed(6) then remove trailing zeros? better to use the rounded number and toString.
+          // However if number is very close to integer, we might want to show integer? It's fine.
+          return str;
+        }
+      }
+
+      // Main function to generate and update UI
+      function generateAndDisplay() {
+        clearError();
+
+        try {
+          const params = getValidatedParams();
+          const { min, max, isInteger, genMin, genMax } = params;
+
+          // Update hint with original min/max? Use validated min/max (but if we rounded for integer, the displayed range might be slightly different)
+          // We'll display original min/max but note integer? It's fine, we'll show the actual generation range with integer rounding?
+          // Better to show the original inputs range. But if user set 0.1 to 0.9 and integer, the actual generated number will be 0.
+          // That might confuse. So we should show the "effective" range for integer mode.
+          // For integer mode, we show the rounded min/max. Because generation uses rounded.
+          // But we also want to reflect the user's input? I'll show the effective range in hint.
+          // For integer mode, we show the rounded min/max. But if min and max were equal after rounding, it's fine.
+          let hintMin = min;
+          let hintMax = max;
+          if (isInteger) {
+            hintMin = Math.round(min);
+            hintMax = Math.round(max);
+          }
+          updateRangeHint(hintMin, hintMax, isInteger);
+
+          // Generate
+          const randomValue = generateRandomNumber(params);
+          const displayValue = formatNumber(randomValue, isInteger);
+
+          // Update display
+          displayNumber.textContent = displayValue;
+
+          // Small animation effect
+          displayNumber.style.transform = 'scale(1.04)';
+          setTimeout(() => {
+            displayNumber.style.transform = 'scale(1)';
+          }, 120);
+
+        } catch (err) {
+          showError(err.message);
+          // Optionally clear number display? Keep last valid number, but maybe show dashes? Let's keep it.
+        }
+      }
+
+      // Reset to defaults
+      function resetToDefaults() {
+        minInput.value = DEFAULT_MIN;
+        maxInput.value = DEFAULT_MAX;
+        integerOnlyCheckbox.checked = DEFAULT_INTEGER;
+
+        // Reset display number to default (42 is fine as example)
+        displayNumber.textContent = '42';
+        updateRangeHint(DEFAULT_MIN, DEFAULT_MAX, DEFAULT_INTEGER);
+        clearError();
+      }
+
+      // Event listeners
+      generateBtn.addEventListener('click', generateAndDisplay);
+
+      resetBtn.addEventListener('click', resetToDefaults);
+
+      // Also generate on Enter key press in inputs
+      minInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          generateAndDisplay();
+        }
+      });
+
+      maxInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          generateAndDisplay();
+        }
+      });
+
+      // If user changes inputs, we can clear error (but not auto-generate)
+      minInput.addEventListener('input', clearError);
+      maxInput.addEventListener('input', clearError);
+      integerOnlyCheckbox.addEventListener('change', clearError);
+
+      // Optional: auto-update range hint when inputs change? To keep hint accurate, but not necessary.
+      // We could update hint on input to show the range, but the "целые/дробные" might be confusing.
+      // We'll update hint when generating, but also when inputs change we can show a light preview.
+      // Better to keep hint as last generated or reset. I'll add a small update on input for the hint only.
+      function updateHintPreview() {
+        // Only update hint if there is no error and numbers are reasonable
+        let minVal = Number(minInput.value);
+        let maxVal = Number(maxInput.value);
+        if (!isNaN(minVal) && !isNaN(maxVal) && minVal <= maxVal) {
+          const isInt = integerOnlyCheckbox.checked;
+          let hintMin = minVal;
+          let hintMax = maxVal;
+          if (isInt) {
+            hintMin = Math.round(minVal);
+            hintMax = Math.round(maxVal);
+            if (hintMin > hintMax) return; // don't update if invalid
+          }
+          rangeHint.textContent = `от ${hintMin} до ${hintMax} · ${isInt ? 'целые' : 'дробные'}`;
+        }
+      }
+
+      minInput.addEventListener('input', updateHintPreview);
+      maxInput.addEventListener('input', updateHintPreview);
+      integerOnlyCheckbox.addEventListener('change', updateHintPreview);
+
+      // Initialize hint and display
+      updateRangeHint(DEFAULT_MIN, DEFAULT_MAX, DEFAULT_INTEGER);
+      displayNumber.textContent = '42';
+
+      // Ensure that if page loads and checkbox is checked, hint matches.
+      // Also handle case if user modifies min/max then presses reset -> reset works.
+
+      // Extra: focus on generate button after page load? Not needed.
+    })();
+  </script>
+</body>
+</html>
